@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>체스</title>
+<meta name="theme-color" content="#eae3d5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="체스">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-v="home">
+<header id="bar"><button id="back" class="ic" aria-label="뒤로" hidden></button><h1 id="title">체스</h1><span id="place"></span><span id="pips"></span><button id="hear" class="ic" aria-label="다시 듣기"></button><button id="gear" class="ic" aria-label="설정"></button></header>
+<main id="play"><div id="board" tabindex="0" aria-label="체스판. 방향키로 칸을 고르고 엔터로 둡니다."></div>
+<section id="side"><div id="head" aria-live="polite"><h2 id="stat"></h2><p id="sub"></p></div><div id="body"></div><div id="acts"></div></section></main>
+<main id="page"></main>
+<div class="over" id="prom" hidden><div class="card" role="dialog" aria-label="승격"><span>어떤 말로 바꿀까요?</span><div class="seg"><button data-p="q">퀸</button><button data-p="r">룩</button><button data-p="b">비숍</button><button data-p="n">나이트</button></div></div></div>
+<div id="load"><h1>체스</h1><p id="lt">판을 펴고 있어요</p></div><span id="live" class="sr" aria-live="polite"></span>
+<script type="module" src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(console.error)</script>
+</body>
+</html>
