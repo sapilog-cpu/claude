@@ -10,12 +10,14 @@ import {OPEN, nameOf} from './openings.js';
 const $ = s => document.querySelector(s), bd = $('#board');
 const NAME = {p: '폰', n: '나이트', b: '비숍', r: '룩', q: '퀸', k: '킹'};
 const josa = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? a : b);
-const LV = [null, {n: '처음 배우는 아이', wild: .65, skill: 0, depth: 1}, {n: '규칙을 아는 아이', wild: .35, skill: 0, depth: 1}, {n: '입문', wild: .12, skill: 0, depth: 1}, {n: '초급', skill: 1, depth: 2}, {n: '초중급', skill: 4, depth: 4}, {n: '중급', skill: 8, depth: 6}, {n: '상급', skill: 14, depth: 9}, {n: '최강', skill: 20, ms: 1800}];
+const LV = [null, {n: '이제 막 배웠어요', wild: .65, skill: 0, depth: 1}, {n: '규칙을 알아요', wild: .4, skill: 0, depth: 1}, {n: '가끔 실수해요', wild: .2, skill: 0, depth: 1}, {n: '입문', wild: .08, skill: 0, depth: 1}, {n: '초급', skill: 1, depth: 2}, {n: '초중급', skill: 4, depth: 4}, {n: '중급', skill: 8, depth: 6}, {n: '중상급', skill: 12, depth: 8}, {n: '상급', skill: 16, depth: 10}, {n: '최강', skill: 20, ms: 1800}];
 
 /* ---------- 저장 ---------- */
 const KEY = 'chess2d-1', get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') || {} } catch { return {} } };
 let opt = {mode: 'cpu', lv: 2, side: 'w', hand: '', coach: true, snd: true, talk: true, cine: 'on', path: true}, done = {l: [], s: [], o: []}, saved = null;
 { const d = get(KEY), a = get('chess3d-1'), b = get('chesskid-1'); if (d.opt) { Object.assign(opt, d.opt); Object.assign(done, d.done); saved = d.game || null } else { done.l = a.done?.l || []; done.s = [...new Set([...(a.done?.s || []), ...(b.book || [])])]; if (a.opt) for (const k of ['mode', 'lv', 'side', 'hand', 'coach']) if (a.opt[k] != null) opt[k] = a.opt[k]; saved = a.game || b.old || null; if (saved && !saved.o) saved = null } }
+// 8단계이던 때 고른 난이도를 10단계에 맞춘다
+if (!opt.ten) { const up = v => [0, 1, 2, 4, 5, 6, 7, 9, 10][v] || 2; opt.lv = up(opt.lv); if (saved?.o) saved.o.lv = up(saved.o.lv); opt.ten = true }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify({opt, done, game: G.kind === 'match' ? G.snap() : saved})) } catch {} };
 const tick = (k, id) => { if (!done[k].includes(id)) { done[k].push(id); store() } };
 
@@ -86,7 +88,7 @@ function home() {
   if (G.kind === 'match') saved = G.snap(); fresh({kind: 'home', tapAny: () => matchSetup()}); V.setStars([]); V.lay(START); V.clearMarks(); V.look('w', 'home'); say('', ''); const all = PLAN.flatMap(c => c.t.flatMap(t => t.p)).length + OPEN.length;
   const card = (t, d, p, f, ...art) => h('button', {type: 'button', class: 'mode', on: () => { S.wake(); S.tap(); f() }}, h('span', {class: 'art'}, art), h('span', {class: 'tx'}, h('b', {text: t}), h('span', {text: d}), p && h('em', {text: p})));
   const Ls = `<svg class="ell" viewBox="0 0 60 60" aria-hidden="true"><path d="M12 48V14H34" fill="none" stroke="#3f7d63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/><path d="M34 6l12 8-12 8z" fill="#3f7d63"/></svg>`;
-  panel({cls: 'home', body: h('nav', {class: 'modes', 'aria-label': '모드'}, card('컴퓨터와 대국', '컴퓨터 8단계, 둘이서 두기', saved?.mv.length ? '두던 판이 있어요' : '', matchSetup, pic('k', 'w'), pic('k', 'b')), card('말 움직임 배우기', '여섯 말과 특별한 규칙', done.l.length ? `${LEARN.filter(L => done.l.includes(L.id)).length} / ${LEARN.length}` : '처음이라면 여기부터', learnList, h('span', {class: 'pc', html: V.sprite('n', 'w') + Ls})), card('전략 배우기', '오프닝, 전술, 체크메이트, 끝내기', done.s.length + done.o.length ? `${done.s.length + done.o.length} / ${all}` : '', planList, pic('q', 'w'), pic('r', 'b')))});
+  panel({cls: 'home', body: h('nav', {class: 'modes', 'aria-label': '모드'}, card('컴퓨터와 대국', '난이도 1~10단계, 둘이서 두기', saved?.mv.length ? '두던 판이 있어요' : '', matchSetup, pic('k', 'w'), pic('k', 'b')), card('말 움직임 배우기', '여섯 말과 특별한 규칙', done.l.length ? `${LEARN.filter(L => done.l.includes(L.id)).length} / ${LEARN.length}` : '처음이라면 여기부터', learnList, h('span', {class: 'pc', html: V.sprite('n', 'w') + Ls})), card('전략 배우기', '오프닝, 전술, 체크메이트, 끝내기', done.s.length + done.o.length ? `${done.s.length + done.o.length} / ${all}` : '', planList, pic('q', 'w'), pic('r', 'b')))});
 }
 // 인터넷 없이 쓸 준비가 끝났는지 설정 화면에 알려준다
 const offline = async () => { const e = () => $('#off'), sw = navigator.serviceWorker; if (!e()) return; if (!sw) { e().textContent = '이 브라우저에는 게임을 저장할 수 없어서 인터넷이 필요해요.'; return } e().textContent = '게임을 기기에 저장하고 있어요. 잠시만 켜 두세요.'; try { await sw.ready; if (e()) e().textContent = '게임이 기기에 저장됐어요. 인터넷 없이도 쓸 수 있어요.' } catch {} };
@@ -230,7 +232,7 @@ function task(t, k) {
 /* ---------- 컴퓨터와 대국 ---------- */
 const FIRST = new Chess().fen();
 function matchSetup() {
-  fresh({kind: 'list'}); const box = h('div', {class: 'narrow'}), lab = () => `컴퓨터 실력: ${opt.lv}단계, ${LV[opt.lv].n}`;
+  fresh({kind: 'list'}); const box = h('div', {class: 'narrow'}), lab = () => `난이도: ${opt.lv}단계, ${LV[opt.lv].n}`;
   const form = () => { const c = opt.mode === 'cpu', lv = seg(lab(), LV.slice(1).map((_, i) => [i + 1, String(i + 1)]), () => opt.lv, v => { opt.lv = v; lv.querySelector('.lab').textContent = lab() }); lv.classList.add('lv');
     box.replaceChildren(...[seg('누구와 둘까요?', [['cpu', '컴퓨터와'], ['two', '둘이서']], () => opt.mode, v => { opt.mode = v; form() }), c && lv, c && seg('내 말', [['w', '흰색 (먼저)'], ['b', '검은색']], () => opt.side, v => { opt.side = v }), seg(c ? '컴퓨터가 빼고 둘 말' : '검은색이 빼고 둘 말', [['', '없음'], ['n', '나이트'], ['r', '룩'], ['q', '퀸'], ['qr', '퀸+룩']], () => opt.hand, v => { opt.hand = v }), c && seg('큰 실수를 하면 알려주기', [[true, '켜기'], [false, '끄기']], () => opt.coach, v => { opt.coach = v }), h('div', {class: 'start'}, saved?.mv.length ? btn('이어서 두기', () => match(saved)) : null, btn('새로 시작', () => { store(); match() }, 'go'))].filter(Boolean)) }; form(); page('컴퓨터와 대국', home, box);
 }
