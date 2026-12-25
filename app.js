@@ -157,7 +157,7 @@ function rule(i, L, top) {
   let c = new Chess(L.f); const id = fresh({kind: 'learn', view: 'w', at: ['learn', i], own: s => c.get(s)?.color === 'w', to: s => [...new Set(c.moves({square: s, verbose: true}).map(m => m.to))], chk: () => kingIn(c), last: L.last, go, help: () => { const m = L.m || L.h; return [m.slice(0, 2), m.slice(2, 4), m[4]] }});
   const reset = first => { c = new Chess(L.f); G.last = L.last; show(c); first ? read(L.t, L.d) : say(L.t, L.d); const m = L.m || L.h; setActs([['힌트', () => { V.noArrows(); V.arrow(m.slice(0, 2), m.slice(2, 4)) }]]); paint() };
   async function go(a, b, dragged) { busy = true; V.noArrows(); let p; if (c.moves({square: a, verbose: true}).some(m => m.to === b && m.promotion)) p = await askPromo(); const m = c.move({from: a, to: b, promotion: p}); G.last = [a, b]; V.clearMarks(); await step(m, dragged); if (!live(id)) return; busy = false; paint();
-    if (L.any || (L.mate ? c.isCheckmate() : uci(m) === L.m)) { if (c.isCheckmate()) V.bow(kingIn(c)); G.last = null; finish(i, cheer(), L.e, L.e) } else { oops(); read(c.isStalemate() ? '앗, 비겼어요' : '다른 수예요', c.isStalemate() ? '체크가 아닌데 둘 곳이 없어졌어요. 화면을 누르면 되돌아가요.' : '화면을 누르면 되돌아가요.'); G.tapAny = () => { G.tapAny = null; reset() }; setActs([['다시 해보기', () => G.tapAny?.(), 'go']]) } }
+    if (L.any || (L.mate ? c.isCheckmate() : uci(m) === L.m)) { if (c.isCheckmate()) V.burn(kingIn(c)); G.last = null; finish(i, cheer(), L.e, L.e) } else { oops(); read(c.isStalemate() ? '앗, 비겼어요' : '다른 수예요', c.isStalemate() ? '체크가 아닌데 둘 곳이 없어졌어요. 화면을 누르면 되돌아가요.' : '화면을 누르면 되돌아가요.'); G.tapAny = () => { G.tapAny = null; reset() }; setActs([['다시 해보기', () => G.tapAny?.(), 'go']]) } }
   panel({top, back: learnList}); reset(true);
 }
 
@@ -192,7 +192,7 @@ function opening(O, mode = 'watch') {
 function topic(t) {
   const first = t.p.findIndex(p => !done.s.includes(p.id)), go = () => task(t, first < 0 ? 0 : first), x = t.x, c = new Chess(x.f), a = x.m.slice(0, 2), b = x.m.slice(2, 4); let n = 0;
   fresh({kind: 'topic', at: ['topic', t.id]}); V.setStars([]); V.look(c.turn(), 'play'); show(c);
-  const play = async () => { const id = ++n, now = turnId, ok = () => id === n && live(now); V.rush(); c.load(x.f); show(c); G.last = null; paint(); V.noArrows(); V.arrow(a, b); await wait(1300); if (!ok()) return; V.noArrows(); const m = c.move(mv(x.m)); await step(m); if (!ok()) return; G.last = [a, b]; paint(); if (c.isCheckmate()) V.bow(kingIn(c)) };
+  const play = async () => { const id = ++n, now = turnId, ok = () => id === n && live(now); V.rush(); c.load(x.f); show(c); G.last = null; paint(); V.noArrows(); V.arrow(a, b); await wait(1300); if (!ok()) return; V.noArrows(); const m = c.move(mv(x.m)); await step(m); if (!ok()) return; G.last = [a, b]; paint(); if (c.isCheckmate()) V.burn(kingIn(c)) };
   panel({top: '전략 배우기', back: planList, body: h('p', {class: 'note', text: `예: ${x.e}`}), acts: [['다시 보기', play], ['문제 풀기', go, 'go']]}); read(t.n, t.d); play();
 }
 function task(t, k) {
@@ -212,7 +212,7 @@ function task(t, k) {
   async function reply(u) { busy = true; const g = c.move(mv(u)); G.last = [g.from, g.to]; await step(g); if (!live(id)) return false; busy = false; paint(); return true }
   async function go(a, b, dragged) {
     busy = true; hk = 0; V.noArrows(); let q; if (c.moves({square: a, verbose: true}).some(m => m.to === b && m.promotion)) q = await askPromo(); const before = c.fen(), m = c.move({from: a, to: b, promotion: q}); G.last = [a, b]; V.clearMarks(); await step(m, dragged); if (!live(id)) return; busy = false; paint();
-    if (c.isCheckmate()) { V.bow(scan(c).find(x => x[1] === 'k' && x[2] !== me)[0]); return solved() }
+    if (c.isCheckmate()) { V.burn(scan(c).find(x => x[1] === 'k' && x[2] !== me)[0]); return solved() }
     if (p.play) return mission(m, before);
     if (p.mate && at) return wrong(m, before);
     if (uci(m) !== p.m[at] && !(at === 0 && p.ok?.includes(uci(m)))) return wrong(m, before);
@@ -252,7 +252,7 @@ function match(g) {
     const t = c.turn(); say(two ? `${who(t)} 차례` : t === me ? '내 차례' : '컴퓨터 차례', c.inCheck() ? '체크! 킹을 지켜야 해요.' : two ? '' : t === me ? `상대: ${LV[opt.lv].n}` : '생각하고 있어요.');
   }
   async function next() {
-    const n = id; status(); acts(); list(); paint(); if (c.isGameOver()) { store(); if (c.isCheckmate()) { V.bow(kingIn(c)); two || c.turn() !== me ? good() : oops() } return }
+    const n = id; status(); acts(); list(); paint(); if (c.isGameOver()) { store(); if (c.isCheckmate()) { V.burn(kingIn(c)); two || c.turn() !== me ? good() : oops() } return }
     if (!two && c.turn() !== me) { busy = true; const L = LV[opt.lv], t0 = performance.now(); let u; if (L.wild && Math.random() < L.wild) { const a = c.moves({verbose: true}); u = uci(a[Math.random() * a.length | 0]) } else u = (await think(c.fen(), L))?.best || simple(c.fen()); await new Promise(r => setTimeout(r, Math.max(0, 500 - performance.now() + t0))); if (!live(n)) return; await play(mv(u)); if (!live(n)) return; busy = false; next() } else if (!two) judge(c.fen());
   }
   async function play(m, dragged) { const r = c.move(m); G.last = [r.from, r.to]; V.noArrows(); V.clearMarks(); list(); store(); await step(r, dragged); if (id === turnId) { if (c.inCheck() && !c.isCheckmate()) { bell(); talk('체크!') } paint() } return r }

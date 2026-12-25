@@ -12,6 +12,10 @@ export const hoof = i => go((a, t) => { const f = [760, 640, 330][i]; tone(a, t 
 export const swish = d => go((a, t) => noise(a, t, Math.max(.15, d), 500, 1500, .09, .8));
 export const whoosh = () => go((a, t) => noise(a, t, .32, 300, 1900, .14, .9));
 export const bonk = () => go((a, t) => { tone(a, t, 210, 70, .55, .24); tone(a, t, 520, 180, .2, .1, 'triangle'); noise(a, t, .06, 1300, 400, .4, 1) });
+// 불이 확 붙고 타닥타닥 탄다
+export const fire = () => go((a, t) => { noise(a, t, .7, 250, 1100, .22, .7); noise(a, t + .3, 1.7, 420, 260, .13, .5); for (let i = 0; i < 13; i++) noise(a, t + .3 + Math.random() * 1.6, .025, 2600 + Math.random() * 1800, 1400, .1 + Math.random() * .16, 2.5) });
+// 가루가 되어 스르르 무너진다
+export const crumble = () => go((a, t) => { noise(a, t, 1.5, 2400, 700, .16, .6); for (let i = 0; i < 12; i++) noise(a, t + Math.random() * 1.3, .03, 900 + Math.random() * 900, 500, .14, 1.5) });
 export const dizzy = () => go((a, t) => [880, 990, 880, 990, 1100].forEach((f, i) => tone(a, t + i * .09, f, f * 1.04, .05, .12)));
 export const chime = (L, gap = .1, v = .13) => go((a, t) => L.forEach((f, i) => { tone(a, t + i * gap, f, f, v, .55); tone(a, t + i * gap, f * 2, f * 2, v * .3, .3) }));
 const SC = [523, 587, 659, 784, 880, 1047, 1175, 1319]; export const pluck = i => chime([SC[Math.min(i, 7)], SC[Math.min(i, 7)] * 1.5], .06);
