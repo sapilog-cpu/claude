@@ -17,7 +17,7 @@ export const filming = () => film;
 const stopAll = () => { epoch++; run.forEach(a => { try { a.cancel() } catch {} }); run.clear(); film = false; speed = 1; L.cut.hidden = true; L.cut.replaceChildren(); hideHand() };
 
 export function init(root) {
-  root.innerHTML = '<img class="bimg" src="board.svg" alt=""><div class="co"></div><div class="grid"><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines top tip" viewBox="0 0 8 8" aria-hidden="true"></svg><svg class="lines top now" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
+  root.innerHTML = '<img class="bimg" src="board.svg" alt=""><div class="co"></div><div class="grid"><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines air tip" viewBox="0 0 8 8" aria-hidden="true"></svg><svg class="lines air now" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
   const q = s => root.querySelector(s); L = {root, grid: q('.grid'), co: q('.co'), marks: q('.marks'), lines: q('.lines'), top: q('.lines.now'), tip: q('.lines.tip'), stars: q('.stars'), men: q('.men'), tags: q('.tags'), fx: q('.fx'), cut: q('.cut')}; look('w', 'home');
 }
 // 어느 쪽에서 볼지. 판의 자리와 크기는 바뀌지 않는다

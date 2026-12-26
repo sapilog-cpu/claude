@@ -37,7 +37,7 @@ svg.i{width:1em;height:1em;font-size:30px;fill:currentColor;flex:none}svg.i .f{o
 /* 대국과 연습: 판의 자리와 크기는 화면 크기로만 정해진다 */
 #play{grid-template:calc(var(--lin) + var(--bar)) var(--B) minmax(0,1fr)/1fr;justify-items:center}#board{grid-row:2}#side{grid-row:3}
 #board{position:relative;width:var(--B);height:var(--B);touch-action:none;box-shadow:0 5px 0 #1a0d07,0 14px 26px #0009}.bimg{position:absolute;inset:0;width:100%;height:100%}
-.grid{position:absolute;inset:2.6%;isolation:isolate}.grid>*{position:absolute;inset:0;pointer-events:none}.marks{z-index:1}.lines{z-index:2}.stars{z-index:3}.men{z-index:4}.tags{z-index:5}.lines.top{z-index:6}.fx{z-index:7}
+.grid{position:absolute;inset:2.6%;isolation:isolate}.grid>*{position:absolute;inset:0;pointer-events:none}.marks{z-index:1}.lines{z-index:2}.stars{z-index:3}.men{z-index:4}.tags{z-index:5}.lines.air{z-index:6}.fx{z-index:7}
 .co{position:absolute;inset:0;font-size:max(8px,calc(var(--B)*.016));line-height:1;color:#f0d6a2}.co i,.co b{position:absolute;transform:translate(-50%,-50%)}.co i{left:1.3%}.co b{top:98.75%}
 .marks>*,.stars>*,.men>*,.tags>*,.hand{position:absolute;left:0;top:0;width:12.5%;height:12.5%}.lines{width:100%;height:100%;overflow:visible}
 .man .bd{position:absolute;left:-4%;width:108%;bottom:3%;aspect-ratio:200/230;transform-origin:50% 94%}.man.q .bd,.man.b .bd{left:-1.5%;width:103%}.man.k .bd,.man.n .bd{left:0;width:100%}.man .bd img{width:100%;height:100%}.man .bd,.gs{transition:translate .13s ease-out,scale .13s ease-out,opacity .13s ease-out}.man.up .bd{translate:0 -6%;scale:1.05}.man.held .bd{translate:none;scale:none;transform:scale(1.16)}
