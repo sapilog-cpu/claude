@@ -17,8 +17,8 @@ export const filming = () => film;
 const stopAll = () => { epoch++; run.forEach(a => { try { a.cancel() } catch {} }); run.clear(); film = false; speed = 1; L.cut.hidden = true; L.cut.replaceChildren(); hideHand() };
 
 export function init(root) {
-  root.innerHTML = '<img class="bimg" src="board.svg" alt=""><div class="co"></div><div class="grid"><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines top" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
-  const q = s => root.querySelector(s); L = {root, grid: q('.grid'), co: q('.co'), marks: q('.marks'), lines: q('.lines'), top: q('.lines.top'), stars: q('.stars'), men: q('.men'), tags: q('.tags'), fx: q('.fx'), cut: q('.cut')}; look('w', 'home');
+  root.innerHTML = '<img class="bimg" src="board.svg" alt=""><div class="co"></div><div class="grid"><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines top tip" viewBox="0 0 8 8" aria-hidden="true"></svg><svg class="lines top now" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
+  const q = s => root.querySelector(s); L = {root, grid: q('.grid'), co: q('.co'), marks: q('.marks'), lines: q('.lines'), top: q('.lines.now'), tip: q('.lines.tip'), stars: q('.stars'), men: q('.men'), tags: q('.tags'), fx: q('.fx'), cut: q('.cut')}; look('w', 'home');
 }
 // 어느 쪽에서 볼지. 판의 자리와 크기는 바뀌지 않는다
 export function look(side = view, kind = document.body.dataset.v) {
@@ -37,7 +37,7 @@ export const tremble = s => { const m = men[s]; return m && !still() && anim(m.b
 /* ---------- 별과 표시 ---------- */
 export function setStars(list) { L.stars.replaceChildren(); for (const s of list) put(mk('star', L.stars, '<img src="star.svg" alt="">'), s) }
 export async function takeStar(s) { const e = [...L.stars.children].find(x => x._s === s); if (!e) return; e._s = null; await anim(e.firstChild, [{transform: 'none', opacity: 1}, {transform: 'translateY(-45%) scale(1.25) rotate(40deg)', opacity: 1, offset: .5}, {transform: 'translateY(-80%) scale(.4) rotate(90deg)', opacity: 0}], 460); e.remove() }
-export const clearMarks = () => { for (const e of L.men.querySelectorAll('.up')) e.classList.remove('up'); L.marks.replaceChildren(); L.tags.replaceChildren(); L.lines.replaceChildren() };
+export const clearMarks = () => { for (const e of L.men.querySelectorAll('.up')) e.classList.remove('up'); L.marks.replaceChildren(); L.tags.replaceChildren(); L.lines.replaceChildren(); L.tip.replaceChildren() };
 export const mark = (g, k, s, html = '<i></i>') => { const e = mk(`mk ${k} ${(s.charCodeAt(0) + +s[1]) % 2 ? 'lt' : 'dk'}`, g === 'tag' ? L.tags : L.marks, html); put(e, s); if (k === 'sel') men[s]?.e.classList.add('up'); return e };
 /* ---------- 길과 화살표 ---------- */
 const mid = s => { const [x, y] = xy(s); return [x + .5, y + .5] }, svg = (box, t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); box.append(e); return e };
@@ -46,10 +46,21 @@ export const isL = (a, b) => { const x = Math.abs(a.charCodeAt(0) - b.charCodeAt
 export const legs = (a, b) => { const ax = a.charCodeAt(0), ay = +a[1], bx = b.charCodeAt(0), by = +b[1], up = Math.abs(by - ay) === 2, i = up ? 0 : Math.sign(bx - ax), j = up ? Math.sign(by - ay) : 0, at = k => String.fromCharCode(ax + i * k) + (ay + j * k); return [at(1), at(2), b] };
 export function lpath(a, b, strong = false) { const o = mid(a), [, q, r] = legs(a, b).map(mid), d = `M${o}L${q}L${r}`, p = (c, w, dash) => svg(L.lines, 'path', {d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': dash}); if (strong) { p('#6b4313', .2, ''); p('#f0c558', .13, '') } else { p('#fff4dc', .115, '.001 .2'); p('#1f5341', .07, '.001 .2') } }
 export const noArrows = () => { L.top?.replaceChildren(); hideHand() };
-export function arrow(a, b, color = '#1f5341') {
+export function arrow(a, b, color = '#1f5341', box = L.top) {
   const P = [mid(a), ...(isL(a, b) ? [mid(legs(a, b)[1])] : []), mid(b)], [x0, y0] = P[P.length - 2], [x1, y1] = P[P.length - 1], d = Math.hypot(x1 - x0, y1 - y0), u = (x1 - x0) / d, v = (y1 - y0) / d, w = .19, ex = x1 - u * .12, ey = y1 - v * .12; const s = P[0], t = P[1], e = Math.hypot(t[0] - s[0], t[1] - s[1]); P[0] = [s[0] + (t[0] - s[0]) / e * .3, s[1] + (t[1] - s[1]) / e * .3]; P[P.length - 1] = [ex - u * .3, ey - v * .3];
   const line = 'M' + P.map(p => p.map(z => z.toFixed(3)).join()).join('L'), tip = `M${ex},${ey}L${ex - u * .36 - v * w},${ey - v * .36 + u * w}L${ex - u * .36 + v * w},${ey - v * .36 - u * w}Z`;
-  for (const [c, p, q] of [['#fff4dc', .21, .12], [color, .13, .02]]) { svg(L.top, 'path', {d: line, stroke: c, 'stroke-width': p, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none'}); svg(L.top, 'path', {d: tip, fill: c, stroke: c, 'stroke-width': q, 'stroke-linejoin': 'round'}) }
+  for (const [c, p, q] of [['#fff4dc', .21, .12], [color, .13, .02]]) { svg(box, 'path', {d: line, stroke: c, 'stroke-width': p, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none'}); svg(box, 'path', {d: tip, fill: c, stroke: c, 'stroke-width': q, 'stroke-linejoin': 'round'}) }
+}
+// 추천 수: 1이 가장 진하다. 번호표는 화살표 머리 바로 뒤에, 서로 겹치면 뒤로 물린다
+const TIP = ['#1f5341', '#4c8b72', '#83ab98'];
+export function tips(list) {
+  L.tip.replaceChildren(); const at = [];
+  for (const [u, n] of [...list].reverse()) arrow(u.slice(0, 2), u.slice(2, 4), TIP[n], L.tip);
+  for (const [u, n] of list) {
+    const a = u.slice(0, 2), b = u.slice(2, 4), [x0, y0] = mid(isL(a, b) ? legs(a, b)[1] : a), [x1, y1] = mid(b), d = Math.hypot(x1 - x0, y1 - y0); let k = .06; const pos = () => [x1 - (x1 - x0) / d * k, y1 - (y1 - y0) / d * k];
+    while (k < d - .3 && at.some(([x, y]) => Math.hypot(x - pos()[0], y - pos()[1]) < .44)) k += .15; const [x, y] = pos(); at.push([x, y]);
+    svg(L.tip, 'circle', {cx: x, cy: y, r: .225, fill: TIP[n], stroke: '#fff4dc', 'stroke-width': .05}); svg(L.tip, 'text', {x, y: y + .115, 'text-anchor': 'middle', 'font-size': .33, fill: n > 1 ? '#24160e' : '#fff4dc', class: 'tn'}).textContent = n + 1;
+  }
 }
 /* ---------- 손가락 시범 ---------- */
 let hand = null; export const hideHand = () => { hand?.remove(); hand = null };
