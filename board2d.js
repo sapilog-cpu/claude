@@ -17,23 +17,23 @@ export const filming = () => film;
 const stopAll = () => { epoch++; run.forEach(a => { try { a.cancel() } catch {} }); run.clear(); film = false; speed = 1; L.cut.hidden = true; L.cut.replaceChildren(); hideHand() };
 
 export function init(root) {
-  root.innerHTML = '<img class="bimg" src="board8.webp" alt=""><div class="grid"><div class="co"></div><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines top" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
+  root.innerHTML = '<img class="bimg" src="board.svg" alt=""><div class="co"></div><div class="grid"><div class="marks"></div><svg class="lines" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="stars"></div><div class="men"></div><div class="tags"></div><svg class="lines top" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="fx"></div></div><div class="cut" hidden></div>';
   const q = s => root.querySelector(s); L = {root, grid: q('.grid'), co: q('.co'), marks: q('.marks'), lines: q('.lines'), top: q('.lines.top'), stars: q('.stars'), men: q('.men'), tags: q('.tags'), fx: q('.fx'), cut: q('.cut')}; look('w', 'home');
 }
 // 어느 쪽에서 볼지. 판의 자리와 크기는 바뀌지 않는다
 export function look(side = view, kind = document.body.dataset.v) {
   document.body.dataset.v = kind; if (side === view) return; view = side; noArrows(); const f = [...'abcdefgh'], r = [8, 7, 6, 5, 4, 3, 2, 1]; if (side === 'b') { f.reverse(); r.reverse() }
-  L.co.innerHTML = r.map((n, i) => `<i class="${i % 2 ? 'l' : 'd'}" style="top:${i * 12.5}%">${n}</i>`).join('') + f.map((c, i) => `<b class="${i % 2 ? 'd' : 'l'}" style="left:${i * 12.5}%">${c}</b>`).join('');
+L.co.innerHTML = r.map((n, i) => `<i style="top:${2.6 + 11.85 * (i + .5)}%">${n}</i>`).join('') + f.map((c, i) => `<b style="left:${2.6 + 11.85 * (i + .5)}%">${c}</b>`).join('');
   for (const k of ['marks', 'stars', 'men', 'tags']) for (const e of L[k].children) if (e._s) put(e, e._s);
 }
 /* ---------- 말 ---------- */
-function add(s, t, c) { const e = mk(`man ${t}`, null, `<i class="sh"></i><div class="bd">${sprite(t, c)}</div>`); e._m = true; put(e, s); L.men.append(e); men[s] = {e, bd: e.querySelector('.bd'), userData: {type: t, color: c}} }
+function add(s, t, c) { const e = mk(`man ${t}`, null, `<div class="bd">${sprite(t, c)}</div>`); e._m = true; put(e, s); L.men.append(e); men[s] = {e, bd: e.querySelector('.bd'), userData: {type: t, color: c}} }
 export function lay(list) { stopAll(); L.men.replaceChildren(); L.fx.replaceChildren(); for (const k in men) delete men[k]; for (const [s, t, c] of list) add(s, t, c) }
 export const drop = s => { const m = men[s]; if (m) { m.e.classList.remove('held'); put(m.e, s) } };
 export function carry(s, p) { const m = men[s]; if (!m || !p) return; m.e.style.zIndex = 90; m.e.classList.add('held'); m.e.style.transform = `translate(${(p.u - .5) * 100}%,${(p.v - .9) * 100}%)` }
 export const nudge = s => { const m = men[s]; return m && anim(m.bd, [{transform: 'none'}, {transform: 'rotate(-6deg)'}, {transform: 'rotate(5deg)'}, {transform: 'rotate(-3deg)'}, {transform: 'none'}], 380) };
 /* ---------- 별과 표시 ---------- */
-export function setStars(list) { L.stars.replaceChildren(); for (const s of list) put(mk('star', L.stars, '<img src="star.webp" alt="">'), s) }
+export function setStars(list) { L.stars.replaceChildren(); for (const s of list) put(mk('star', L.stars, '<img src="star.svg" alt="">'), s) }
 export async function takeStar(s) { const e = [...L.stars.children].find(x => x._s === s); if (!e) return; e._s = null; await anim(e.firstChild, [{transform: 'none', opacity: 1}, {transform: 'translateY(-45%) scale(1.25) rotate(40deg)', opacity: 1, offset: .5}, {transform: 'translateY(-80%) scale(.4) rotate(90deg)', opacity: 0}], 460); e.remove() }
 export const clearMarks = () => { L.marks.replaceChildren(); L.tags.replaceChildren(); L.lines.replaceChildren() };
 export const mark = (g, k, s, html = '<i></i>') => { const e = mk(`mk ${k} ${(s.charCodeAt(0) + +s[1]) % 2 ? 'lt' : 'dk'}`, g === 'tag' ? L.tags : L.marks, html); put(e, s); return e };
@@ -42,16 +42,17 @@ const mid = s => { const [x, y] = xy(s); return [x + .5, y + .5] }, svg = (box, 
 export const isL = (a, b) => { const x = Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), y = Math.abs(a[1] - b[1]); return x + y === 3 && x > 0 && y > 0 };
 // 나이트의 길: 곧게 두 칸, 옆으로 한 칸
 export const legs = (a, b) => { const ax = a.charCodeAt(0), ay = +a[1], bx = b.charCodeAt(0), by = +b[1], up = Math.abs(by - ay) === 2, i = up ? 0 : Math.sign(bx - ax), j = up ? Math.sign(by - ay) : 0, at = k => String.fromCharCode(ax + i * k) + (ay + j * k); return [at(1), at(2), b] };
-export function lpath(a, b, strong = false) { const o = mid(a), [, q, r] = legs(a, b).map(mid); svg(L.lines, 'path', {d: `M${o}L${q}L${r}`, fill: 'none', stroke: strong ? '#dba845' : '#3f6f5c', 'stroke-width': strong ? .16 : .055, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': strong ? '' : '.01 .13', opacity: strong ? .85 : .75}) }
+export function lpath(a, b, strong = false) { const o = mid(a), [, q, r] = legs(a, b).map(mid), d = `M${o}L${q}L${r}`, p = (c, w, dash) => svg(L.lines, 'path', {d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': dash}); if (strong) { p('#6b4313', .2, ''); p('#f0c558', .13, '') } else { p('#fff4dc', .115, '.001 .2'); p('#1f5341', .07, '.001 .2') } }
 export const noArrows = () => { L.top?.replaceChildren(); hideHand() };
-export function arrow(a, b, color = '#3f7d63') {
+export function arrow(a, b, color = '#1f5341') {
   const P = [mid(a), ...(isL(a, b) ? [mid(legs(a, b)[1])] : []), mid(b)], [x0, y0] = P[P.length - 2], [x1, y1] = P[P.length - 1], d = Math.hypot(x1 - x0, y1 - y0), u = (x1 - x0) / d, v = (y1 - y0) / d, w = .19, ex = x1 - u * .12, ey = y1 - v * .12; const s = P[0], t = P[1], e = Math.hypot(t[0] - s[0], t[1] - s[1]); P[0] = [s[0] + (t[0] - s[0]) / e * .3, s[1] + (t[1] - s[1]) / e * .3]; P[P.length - 1] = [ex - u * .3, ey - v * .3];
-  svg(L.top, 'path', {d: 'M' + P.map(p => p.map(z => z.toFixed(3)).join()).join('L'), stroke: color, 'stroke-width': .13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: .88}); svg(L.top, 'path', {d: `M${ex},${ey}L${ex - u * .36 - v * w},${ey - v * .36 + u * w}L${ex - u * .36 + v * w},${ey - v * .36 - u * w}Z`, fill: color, stroke: color, 'stroke-width': .05, 'stroke-linejoin': 'round', opacity: .94});
+  const line = 'M' + P.map(p => p.map(z => z.toFixed(3)).join()).join('L'), tip = `M${ex},${ey}L${ex - u * .36 - v * w},${ey - v * .36 + u * w}L${ex - u * .36 + v * w},${ey - v * .36 - u * w}Z`;
+  for (const [c, p, q] of [['#fff4dc', .21, .12], [color, .13, .02]]) { svg(L.top, 'path', {d: line, stroke: c, 'stroke-width': p, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none'}); svg(L.top, 'path', {d: tip, fill: c, stroke: c, 'stroke-width': q, 'stroke-linejoin': 'round'}) }
 }
 /* ---------- 손가락 시범 ---------- */
 let hand = null; export const hideHand = () => { hand?.remove(); hand = null };
 export async function point(a, b = null) {
-  hideHand(); const h = hand = mk('hand', L.fx, '<img src="hand.webp" alt="">'), im = h.firstChild, via = !b ? [] : isL(a, b) ? legs(a, b).slice(1) : [b], on = () => hand === h && h.isConnected;
+  hideHand(); const h = hand = mk('hand', L.fx, '<img src="hand.svg" alt="">'), im = h.firstChild, via = !b ? [] : isL(a, b) ? legs(a, b).slice(1) : [b], on = () => hand === h && h.isConnected;
   while (on()) { h.style.transform = tr(a); await anim(im, [{transform: 'translate(14%,40%)', opacity: 0}, {transform: 'translate(8%,30%)', opacity: 1, offset: .5}, {transform: 'translate(6%,22%) scale(.9)', opacity: 1, offset: .75}, {transform: 'translate(8%,30%)', opacity: 1}], {duration: 850, hold: true}); let c = a; for (const q of via) { if (!on()) return; await anim(h, [{transform: tr(c)}, {transform: tr(q)}], {duration: via.length > 1 ? 480 : 700, hold: true}); c = q; h.style.transform = tr(c) } if (!on()) return; await anim(im, [{transform: 'translate(8%,30%)', opacity: 1}, {transform: 'translate(6%,22%) scale(.9)', opacity: 1, offset: .25}, {transform: 'translate(8%,30%)', opacity: 1, offset: .45}, {transform: 'translate(8%,30%)', opacity: 0}], {duration: 1100, hold: true}); await new Promise(r => setTimeout(r, 350)) }
 }
 /* ---------- 움직이기 ---------- */
@@ -84,7 +85,7 @@ async function strike(m, v, a, b, ok, dragged) {
 /* 잡는 장면: 바닥 가까이에서 잡히는 말을 올려다보고, 위에서 상대 말이 내려친다. 판은 그대로 있다 */
 async function scene(m, v, ok) {
   const c = L.cut, A = m.userData, V = v.userData, H = {hold: true}; c.hidden = false;
-  c.innerHTML = `<div class="fr"><img class="cb" src="cut.webp" alt=""><i class="cs a"></i><i class="cs v"></i><div class="vi">${sprite(V.type, V.color)}</div><div class="at2" style="opacity:0">${sprite(A.type, A.color)}</div><svg class="hit" viewBox="-60 -60 120 120"><path d="${boom(1)}" fill="#dba845"/><path d="${boom(.62)}" fill="#fff8e6"/></svg><div class="dust">${'<i></i>'.repeat(7)}</div></div>`;
+  c.innerHTML = `<div class="fr"><img class="cb" src="cut.svg" alt=""><i class="cs a"></i><i class="cs v"></i><div class="vi">${sprite(V.type, V.color)}</div><div class="at2" style="opacity:0">${sprite(A.type, A.color)}</div><svg class="hit" viewBox="-60 -60 120 120"><path d="${boom(1)}" fill="#dba845"/><path d="${boom(.62)}" fill="#fff8e6"/></svg><div class="dust">${'<i></i>'.repeat(7)}</div></div>`;
   const q = s => c.querySelector(s), fr = q('.fr'), vi = q('.vi'), at = q('.at2'), cb = q('.cb'), T = 'perspective(1000px) rotateX(17deg)';
   S.whoosh(); anim(fr, [{transform: 'scale(.55)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out', ...H}); anim(cb, [{transform: 'scale(1.12)'}, {transform: 'scale(1.02)'}], {duration: 620, easing: 'ease-out', ...H}); anim(vi, [{transform: `${T} scale(.94)`}, {transform: `${T} scale(1)`}], {duration: 620, easing: 'ease-out', ...H}); anim(q('.cs.a'), [{opacity: 0, transform: 'scale(.3)'}, {opacity: .55, transform: 'scale(1.15)'}], {duration: 700, ...H}); await tween(480); if (!ok()) return;
   at.style.opacity = 1; await anim(at, [{transform: 'translate(-46%,-215%) scale(1.95) rotate(-24deg)'}, {transform: 'translate(-13%,-55%) scale(1.2) rotate(9deg)'}], {duration: 250, easing: 'cubic-bezier(.55,0,.95,.5)', ...H}); if (!ok()) return;
