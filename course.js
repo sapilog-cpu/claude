@@ -1,4 +1,5 @@
 // 배우는 차례. 예전 단계와 문제(content.js)에 움직임 보기, 고르기, 나이트 걸음을 더하고, 전략은 장을 다시 나눴다
+import {SHIELD} from './shield.js';
 import {LEARN as L0, PLAN as P0} from './content.js';
 import {OPEN} from './openings.js';
 const as = (id, o = {}) => ({...L0.find(x => x.id === id), ...o});
@@ -44,10 +45,10 @@ export const LEARN = [
   ...['s1', 's2', 's3', 's4'].map(id => as(id, {k: 'rule'})),
 ];
 /* 전략: 처음(오프닝)부터 끝(끝내기)까지 */
-const T = id => P0.flatMap(c => c.t).find(t => t.id === id);
+const T = id => [...SHIELD, ...P0.flatMap(c => c.t)].find(t => t.id === id);
 export const PLAN = [
   {id: 'open', n: '오프닝', d: '첫 열 수를 어떻게 둘까요', t: ['center', 'active', 'castle'].map(T), o: OPEN},
-  {id: 'tact', n: '전술', d: '말을 얻는 방법', t: ['fork', 'pin', 'skewer', 'disc', 'guard'].map(T)},
+  {id: 'tact', n: '전술', d: '말을 지키고 얻는 방법', t: ['free', 'save', 'count', 'fork', 'pin', 'skewer', 'disc', 'guard'].map(T)},
   {id: 'mate', n: '체크메이트', d: '킹을 가두는 방법', t: ['m1', 'm2', 'mr'].map(T)},
   {id: 'mid', n: '중반 계획', d: '무엇을 노릴지 정하기', t: ['open', 'outpost', 'weak', 'seventh', 'trade'].map(T)},
   {id: 'end', n: '끝내기', d: '말이 적게 남았을 때', t: ['passed', 'king', 'opp'].map(T)},

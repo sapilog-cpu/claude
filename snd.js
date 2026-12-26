@@ -20,6 +20,7 @@ export const dizzy = () => go((a, t) => [880, 990, 880, 990, 1100].forEach((f, i
 export const chime = (L, gap = .1, v = .13) => go((a, t) => L.forEach((f, i) => { tone(a, t + i * gap, f, f, v, .55); tone(a, t + i * gap, f * 2, f * 2, v * .3, .3) }));
 const SC = [523, 587, 659, 784, 880, 1047, 1175, 1319]; export const pluck = i => chime([SC[Math.min(i, 7)], SC[Math.min(i, 7)] * 1.5], .06);
 export const hooray = () => chime([523, 659, 784, 1047, 784, 1047], .11, .14);
+export const even = () => chime([523, 659, 587, 523], .16, .11);
 export const oops = () => go((a, t) => { tone(a, t, 330, 250, .16, .2, 'triangle'); tone(a, t + .16, 250, 190, .16, .26, 'triangle') });
 export const click = () => go((a, t) => { tone(a, t, 900, 1300, .1, .06); tone(a, t + .06, 1300, 1500, .08, .08) });
 /* 읽어주기: 미리 만들어 둔 목소리(voice.mp3 안에 짧은 소리들이 이어져 있다). 없으면 기기의 한국어 목소리 */
