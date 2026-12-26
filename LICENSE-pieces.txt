@@ -1,0 +1,2 @@
+Chess pieces: based on "Papercut" by Nikolay Anzarov (https://nikoichu.itch.io/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: recoloured, new shading, and a newly drawn king.

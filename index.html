@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>체스</title>
-<meta name="theme-color" content="#4b2c19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,19 +12,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#bfdac9">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-v="home">
 <div id="lintel"></div>
 <main id="home"></main>
-<header id="bar"><button id="back" class="key r" aria-label="뒤로"></button><h1 id="place" class="d"></h1><div id="opp" class="plate" hidden><span class="av"></span><b></b><span class="cap"></span></div><span id="pips"></span><button id="hear" class="key r" aria-label="다시 듣기"></button><button id="gear" class="key r" aria-label="설정"></button></header>
+<header id="bar"><button id="back" class="key r" aria-label="뒤로"></button><h1 id="place" class="d"></h1><div id="opp" class="plate" hidden><span class="av"></span><b></b><span class="lvl"></span><span class="cap"></span></div><span id="pips"></span><button id="hear" class="key r" aria-label="다시 듣기"></button><button id="list" class="key r" aria-label="둔 수 보기" hidden></button><button id="gear" class="key r" aria-label="설정"></button></header>
 <main id="play"><div id="board" tabindex="0" aria-label="체스판. 방향키로 칸을 고르고 엔터로 둡니다."></div>
-<section id="side"><div class="row"><div id="head" class="plate on" aria-live="polite"><span class="av"></span><div class="tx"><h2 id="stat" class="d"></h2><p id="sub"></p></div><span class="cap"></span></div><button id="list" class="key r" aria-label="둔 수 보기" hidden></button></div><div id="body"></div><div id="acts"></div></section></main>
+<section id="side"><div class="row"><div id="head" class="plate on" aria-live="polite"><span class="av"></span><div class="tx"><h2 id="stat" class="d"></h2><p id="sub"></p></div><span class="cap"></span></div></div><div id="body"></div><div id="acts"></div></section></main>
 <main id="page"></main>
 <main id="win"></main>
 <div class="over" id="card" hidden></div>
 <div class="over" id="prom" hidden><div class="sheet" role="dialog" aria-label="승격"><b class="d">어떤 말로 바꿀까요?</b><div class="seg pics"></div></div></div>
-<div id="load"><img src="title.svg" alt="체스"><p id="lt">판을 펴고 있어요</p></div><span id="live" class="sr" aria-live="polite"></span>
+<div id="load"><h1 class="ttl">체스</h1><p id="lt">판을 펴고 있어요</p></div><span id="live" class="sr" aria-live="polite"></span>
 <script type="module" src="app.js"></script>
 <button id="newer" hidden>새 버전으로 바꾸기</button>
 <script src="update.js"></script>

@@ -9,6 +9,7 @@
 - 게임 코드는 GPL v3으로 공개합니다(`LICENSE-stockfish.txt`에 전문).
 - 체스 엔진: [Stockfish.js 10.0.2](https://github.com/niklasf/stockfish.js) (GPL v3)
 - 규칙: [chess.js 1.0.0](https://github.com/jhlywa/chess.js) (BSD 2-Clause)
-- 글꼴: Hahmlet, Gothic A1 (OFL, `LICENSE-fonts.txt`)
+- 말 모양: Nikolay Anzarov의 [Papercut](https://nikoichu.itch.io/) (CC BY 4.0)을 바탕으로 색을 바꾸고 킹을 새로 그렸습니다(`LICENSE-pieces.txt`)
+- 글꼴: LINE Seed KR, 가석체 (OFL, `LICENSE-fonts.txt`)
 - 전술·전략 문제: [Lichess](https://database.lichess.org/) 공개 자료 (CC0)
 - 목소리: [Supertonic](https://github.com/supertone-inc/supertonic)으로 만든 소리
