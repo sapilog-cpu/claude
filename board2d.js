@@ -27,16 +27,18 @@ L.co.innerHTML = r.map((n, i) => `<i style="top:${2.6 + 11.85 * (i + .5)}%">${n}
   for (const k of ['marks', 'stars', 'men', 'tags']) for (const e of L[k].children) if (e._s) put(e, e._s);
 }
 /* ---------- 말 ---------- */
-function add(s, t, c) { const e = mk(`man ${t}`, null, `<div class="bd">${sprite(t, c)}</div>`); e._m = true; put(e, s); L.men.append(e); men[s] = {e, bd: e.querySelector('.bd'), userData: {type: t, color: c}} }
+function add(s, t, c) { const e = mk(`man ${t}`, null, `<i class="gs"></i><div class="bd">${sprite(t, c)}</div>`); e._m = true; put(e, s); L.men.append(e); men[s] = {e, gs: e.firstChild, bd: e.lastChild, userData: {type: t, color: c}} }
 export function lay(list) { stopAll(); L.men.replaceChildren(); L.fx.replaceChildren(); for (const k in men) delete men[k]; for (const [s, t, c] of list) add(s, t, c) }
 export const drop = s => { const m = men[s]; if (m) { m.e.classList.remove('held'); put(m.e, s) } };
 export function carry(s, p) { const m = men[s]; if (!m || !p) return; m.e.style.zIndex = 90; m.e.classList.add('held'); m.e.style.transform = `translate(${(p.u - .5) * 100}%,${(p.v - .9) * 100}%)` }
 export const nudge = s => { const m = men[s]; return m && anim(m.bd, [{transform: 'none'}, {transform: 'rotate(-6deg)'}, {transform: 'rotate(5deg)'}, {transform: 'rotate(-3deg)'}, {transform: 'none'}], 380) };
+// 체크: 킹이 바르르 떤다
+export const tremble = s => { const m = men[s]; return m && !still() && anim(m.bd, [0, -2.6, 2.6, -2.2, 2.2, -1.6, 1.6, -.8, 0].map(x => ({transform: `translateX(${x}%) rotate(${x * .5}deg)`})), {duration: 460, easing: 'linear'}) };
 /* ---------- 별과 표시 ---------- */
 export function setStars(list) { L.stars.replaceChildren(); for (const s of list) put(mk('star', L.stars, '<img src="star.svg" alt="">'), s) }
 export async function takeStar(s) { const e = [...L.stars.children].find(x => x._s === s); if (!e) return; e._s = null; await anim(e.firstChild, [{transform: 'none', opacity: 1}, {transform: 'translateY(-45%) scale(1.25) rotate(40deg)', opacity: 1, offset: .5}, {transform: 'translateY(-80%) scale(.4) rotate(90deg)', opacity: 0}], 460); e.remove() }
-export const clearMarks = () => { L.marks.replaceChildren(); L.tags.replaceChildren(); L.lines.replaceChildren() };
-export const mark = (g, k, s, html = '<i></i>') => { const e = mk(`mk ${k} ${(s.charCodeAt(0) + +s[1]) % 2 ? 'lt' : 'dk'}`, g === 'tag' ? L.tags : L.marks, html); put(e, s); return e };
+export const clearMarks = () => { for (const e of L.men.querySelectorAll('.up')) e.classList.remove('up'); L.marks.replaceChildren(); L.tags.replaceChildren(); L.lines.replaceChildren() };
+export const mark = (g, k, s, html = '<i></i>') => { const e = mk(`mk ${k} ${(s.charCodeAt(0) + +s[1]) % 2 ? 'lt' : 'dk'}`, g === 'tag' ? L.tags : L.marks, html); put(e, s); if (k === 'sel') men[s]?.e.classList.add('up'); return e };
 /* ---------- 길과 화살표 ---------- */
 const mid = s => { const [x, y] = xy(s); return [x + .5, y + .5] }, svg = (box, t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); box.append(e); return e };
 export const isL = (a, b) => { const x = Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), y = Math.abs(a[1] - b[1]); return x + y === 3 && x > 0 && y > 0 };
@@ -62,7 +64,10 @@ async function walk(m, a, b, ok, o = {}) {
   if (t === 'n' && isL(a, b)) {
     const [p, q] = legs(a, b);
     if (o.count) { let c = a; for (const [i, s] of [p, q, b].entries()) { mark('sq', 'st', s); S.hoof(i); S.count(i); await Promise.all([anim(m.e, [{transform: tr(c)}, {transform: tr(s)}], 430), anim(m.bd, lift(i < 2 ? 16 : 34), 430)]); if (!ok()) return; c = s; m.e.style.transform = tr(c); await tween(90); if (!ok()) return } S.tock(1.1); return }
-    const ms = 640; S.hoof(0); setTimeout(() => ok() && S.hoof(1), ms * .32); await Promise.all([anim(m.e, [{transform: tr(a)}, {transform: tr(q), offset: .62}, {transform: tr(b)}], {duration: ms, easing: 'linear'}), anim(m.bd, [{transform: 'none'}, {transform: 'translateY(-34%) scale(1.07)', offset: .2}, {transform: 'translateY(-38%) scale(1.07)', offset: .7}, {transform: 'none'}], ms)]); if (ok()) S.hoof(2); return
+    const ms = 700, at = (k, f) => setTimeout(() => ok() && f(), ms * k); S.hoof(0); at(.32, () => S.hoof(1)); at(.84, () => S.hoof(2));
+    await Promise.all([anim(m.e, [{transform: tr(a)}, {transform: tr(a), offset: .12}, {transform: tr(q), offset: .6}, {transform: tr(b), offset: .86}, {transform: tr(b)}], {duration: ms, easing: 'linear'}),
+      anim(m.bd, [{transform: 'none', easing: 'ease-out'}, {transform: 'scale(1.07,.87)', offset: .11, easing: 'cubic-bezier(.2,.7,.4,1)'}, {transform: 'translateY(-46%) scale(1,1.05)', offset: .42, easing: 'ease-in-out'}, {transform: 'translateY(-42%) scale(1.04)', offset: .64, easing: 'cubic-bezier(.5,0,.9,.5)'}, {transform: 'none', offset: .86, easing: 'ease-out'}, {transform: 'scale(1.08,.9)', offset: .92, easing: 'ease-out'}, {transform: 'none'}], {duration: ms, easing: 'linear'}),
+      anim(m.gs, [{transform: 'none', opacity: .34}, {transform: 'none', opacity: .34, offset: .12}, {transform: 'scale(.62)', opacity: .2, offset: .42}, {transform: 'scale(.62)', opacity: .2, offset: .62}, {transform: 'none', opacity: .34, offset: .86}, {transform: 'none', opacity: 0}], ms)]); return
   }
   if (t === 'p' || t === 'k' || d === 1) { await Promise.all([anim(m.e, [{transform: tr(a)}, {transform: tr(b)}], 300), anim(m.bd, lift(12), 300)]); if (ok()) S.tock(t === 'k' ? .85 : 1.15); return }
   const ms = 220 + 62 * d; S.swish(ms / 1000); await anim(m.e, [{transform: tr(a)}, {transform: tr(b)}], {duration: ms, easing: 'cubic-bezier(.45,.05,.35,1)'}); if (ok()) S.tock(t === 'r' ? .7 : .95);
@@ -71,7 +76,11 @@ export async function animate(d, dragged, o = {}) {
   const m = men[d.from]; if (!m) return; const ep = epoch, ok = () => ep === epoch, v = d.eat ? men[d.eat] : null; delete men[d.from]; if (v) delete men[d.eat]; men[d.to] = m; if (dragged) { m.e.classList.remove('held'); if (!v) S.tock(1) }
   if (v) await strike(m, v, d.from, d.to, ok, dragged); else if (!dragged) await walk(m, d.from, d.to, ok, o); if (!ok()) return; put(m.e, d.to);
   if (d.rook) { const r = men[d.rook[0]]; if (r) { delete men[d.rook[0]]; men[d.rook[1]] = r; await walk(r, d.rook[0], d.rook[1], ok); if (!ok()) return; put(r.e, d.rook[1]) } }
-  if (d.promo) { S.chime([523, 659, 784, 1047]); await anim(m.bd, [{transform: 'none', opacity: 1}, {transform: 'scale(.7,1.1)', opacity: 0}], 200); if (!ok()) return; m.userData.type = d.promo; m.e.className = `man ${d.promo}`; m.bd.innerHTML = sprite(d.promo, m.userData.color); await anim(m.bd, [{transform: 'scale(.7,1.1)', opacity: 0}, {transform: 'scale(1.18)', opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], 380) }
+  if (d.promo) {
+    S.chime([523, 659, 784, 1047]); await anim(m.bd, [{transform: 'none'}, {transform: 'scale(1.14,.76)', offset: .5}, {transform: 'translateY(-4%) scale(.88,1.1)'}], {duration: 260, hold: true}); if (!ok()) return;
+    const ring = mk('pr', m.e); m.userData.type = d.promo; m.e.className = `man ${d.promo}`; m.bd.innerHTML = sprite(d.promo, m.userData.color); m.bd.getAnimations().forEach(x => x.cancel()); anim(ring, [{transform: 'scale(.45,.2)', opacity: 1}, {transform: 'scale(1.5,.62)', opacity: 0}], {duration: 420, delay: 220, fill: 'forwards', easing: 'ease-out'}).then(() => ring.remove());
+    await anim(m.bd, [{transform: 'translateY(-3%) scale(.94,1.04)', easing: 'ease-out'}, {transform: 'translateY(-4%) scale(1.03)', offset: .25, easing: 'cubic-bezier(.5,0,.9,.5)'}, {transform: 'none', offset: .6, easing: 'ease-out'}, {transform: 'scale(1.1,.88)', offset: .72, easing: 'ease-out'}, {transform: 'none'}], {duration: 460, easing: 'linear'});
+  }
 }
 // 상대 말이 내 말을 잡으러 온다
 export async function ambush(a, b) { const m = men[a], v = men[b]; if (!m || !v) return; const ep = epoch, ok = () => ep === epoch; delete men[a]; men[b] = m; await strike(m, v, a, b, ok); if (ok()) put(m.e, b) }
@@ -82,15 +91,23 @@ async function strike(m, v, a, b, ok, dragged) {
   m.e.style.zIndex = 70; const at = dragged ? b : a; await Promise.all([anim(m.e, [{transform: tr(at)}, {transform: tr(b)}], 330), anim(m.bd, [{transform: 'none'}, {transform: 'translateY(-70%) scale(1.1)', offset: .6}, {transform: 'translateY(-12%)'}], 330)]); if (!ok()) return; S.bonk(); put(m.e, b); m.e.style.zIndex = 70; const s = xy(b)[0] > 3 ? -1 : 1;
   v.bd.style.transformOrigin = '50% 96%'; await Promise.all([anim(m.bd, [{transform: 'translateY(-12%)'}, {transform: 'none'}], 220), anim(v.bd, [{transform: 'none', opacity: 1}, {transform: `translateX(${30 * s}%) rotate(${88 * s}deg)`, opacity: 1, offset: .6}, {transform: `translateX(${42 * s}%) rotate(${88 * s}deg)`, opacity: 0}], 520)]); if (ok()) v.e.remove();
 }
-/* 잡는 장면: 바닥 가까이에서 잡히는 말을 올려다보고, 위에서 상대 말이 내려친다. 판은 그대로 있다 */
+/* 잡는 장면: 바닥 가까이에서 잡히는 말을 올려다본다. 상대 말이 위에 떠서 몸을 젖혔다가 내려친다. 판은 그대로 있다 */
+// 때리는 말마다 다른 박자: 힘을 모으는 시간, 내려치는 시간, 젖히는 각도, 화면 흔들림, 부딪힌 순간 멈칫하는 시간
+const BLOW = {p: [120, 130, -24, .8, 40], r: [210, 130, -5, 2.6, 90], b: [90, 110, -34, 1, 40], n: [150, 130, -26, 1.6, 60], q: [170, 130, -16, 1.9, 70], k: [200, 150, -9, 1.7, 70]};
+// 맞는 말의 키: 때리는 말이 닿는 높이와 번쩍이는 자리
+const TOP = {p: [55, 18], r: [61, 14], b: [68, 8], n: [68, 7], q: [72, 8], k: [70, 2]};
 async function scene(m, v, ok) {
   const c = L.cut, A = m.userData, V = v.userData, H = {hold: true}; c.hidden = false;
   c.innerHTML = `<div class="fr"><img class="cb" src="cut.svg" alt=""><i class="cs a"></i><i class="cs v"></i><div class="vi">${sprite(V.type, V.color)}</div><div class="at2" style="opacity:0">${sprite(A.type, A.color)}</div><svg class="hit" viewBox="-60 -60 120 120"><path d="${boom(1)}" fill="#dba845"/><path d="${boom(.62)}" fill="#fff8e6"/></svg><div class="dust">${'<i></i>'.repeat(7)}</div></div>`;
   const q = s => c.querySelector(s), fr = q('.fr'), vi = q('.vi'), at = q('.at2'), cb = q('.cb'), T = 'perspective(1000px) rotateX(17deg)';
-  S.whoosh(); anim(fr, [{transform: 'scale(.55)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out', ...H}); anim(cb, [{transform: 'scale(1.12)'}, {transform: 'scale(1.02)'}], {duration: 620, easing: 'ease-out', ...H}); anim(vi, [{transform: `${T} scale(.94)`}, {transform: `${T} scale(1)`}], {duration: 620, easing: 'ease-out', ...H}); anim(q('.cs.a'), [{opacity: 0, transform: 'scale(.3)'}, {opacity: .55, transform: 'scale(1.15)'}], {duration: 700, ...H}); await tween(480); if (!ok()) return;
-  at.style.opacity = 1; await anim(at, [{transform: 'translate(-46%,-215%) scale(1.95) rotate(-24deg)'}, {transform: 'translate(-13%,-55%) scale(1.2) rotate(9deg)'}], {duration: 250, easing: 'cubic-bezier(.55,0,.95,.5)', ...H}); if (!ok()) return;
-  S.bonk(); vi.style.transformOrigin = '76% 97%'; anim(q('.hit'), [{transform: 'scale(.3)', opacity: 1}, {transform: 'scale(1.15) rotate(10deg)', opacity: 1, offset: .35}, {transform: 'scale(1.3) rotate(14deg)', opacity: 0}], {duration: 380, ...H}); anim(cb, [{transform: 'scale(1.02)'}, {transform: 'scale(1.05) translate(-1.6%,1.4%)'}, {transform: 'scale(1.05) translate(1.2%,-1%)'}, {transform: 'scale(1.02)'}], {duration: 220, ...H});
-  anim(at, [{transform: 'translate(-13%,-55%) scale(1.2) rotate(9deg)'}, {transform: 'translate(-26%,-74%) scale(1.14) rotate(-7deg)', offset: .4}, {transform: 'translate(-34%,0) scale(1.06) rotate(1deg)', offset: .85}, {transform: 'translate(-34%,0) scale(1.06)'}], {duration: 520, ...H}); anim(q('.cs.v'), [{opacity: .5, transform: 'none'}, {opacity: .5, transform: 'translateX(75%) scale(1.5,1)'}], {duration: 520, ...H});
+  S.whoosh(); anim(fr, [{transform: 'scale(.55)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 220, easing: 'ease-out', ...H}); anim(cb, [{transform: 'scale(1.12)'}, {transform: 'scale(1.02)'}], {duration: 620, easing: 'ease-out', ...H}); anim(vi, [{transform: `${T} scale(.94)`}, {transform: `${T} scale(1)`}], {duration: 620, easing: 'ease-out', ...H}); anim(q('.cs.a'), [{opacity: 0, transform: 'scale(.3)'}, {opacity: .55, transform: 'scale(1.15)'}], {duration: 700, ...H}); await tween(300); if (!ok()) return;
+  const [wait, fall, tilt, quake, stop] = BLOW[A.type], [reach, flash] = TOP[V.type], high = `translate(-34%,-111%) scale(1.46) rotate(${tilt}deg)`, low = `translate(-13%,-${reach}%) scale(1.15) rotate(9deg)`; q('.hit').style.top = flash + '%';
+  at.style.opacity = 1; anim(vi, [{transform: T}, {transform: `${T} rotate(2.5deg) scale(1.03,.95)`}], {duration: 170, delay: 70 + wait, easing: 'ease-out', ...H});
+  await anim(at, [{transform: `translate(-38%,-185%) scale(1.5) rotate(${tilt * .5}deg)`, easing: 'cubic-bezier(.1,.7,.3,1)'}, {transform: `translate(-30%,-103%) scale(1.42) rotate(${tilt * .6}deg)`, offset: 130 / (130 + wait), easing: 'ease-in-out'}, {transform: high}], {duration: 130 + wait, easing: 'linear', ...H}); if (!ok()) return;
+  S.swish(.15); await anim(at, [{transform: high}, {transform: low}], {duration: fall, easing: 'cubic-bezier(.6,0,1,.6)', ...H}); if (!ok()) return;
+  S.bonk(); vi.style.transformOrigin = '76% 97%'; anim(q('.hit'), [{transform: 'scale(.75)', opacity: 1}, {transform: 'scale(1.1) rotate(6deg)', opacity: 1, offset: .12}, {transform: 'scale(1.15) rotate(8deg)', opacity: 1, offset: .45}, {transform: 'scale(1.3) rotate(12deg)', opacity: 0}], {duration: 380, ...H}); anim(cb, [{transform: 'scale(1.02)'}, {transform: `scale(1.05) translate(-${quake}%,${quake * .9}%)`}, {transform: `scale(1.05) translate(${quake * .7}%,-${quake * .6}%)`}, {transform: 'scale(1.02)'}], {duration: 220, ...H});
+  anim(vi, [{transform: T}, {transform: `${T} scale(1.05,.93)`}], {duration: stop * .5, ...H}); await tween(stop); if (!ok()) return;
+  anim(at, [{transform: low}, {transform: 'translate(-26%,-74%) scale(1.14) rotate(-7deg)', offset: .4}, {transform: 'translate(-34%,0) scale(1.06) rotate(1deg)', offset: .85}, {transform: 'translate(-34%,0) scale(1.06)'}], {duration: 520, ...H}); anim(q('.cs.v'), [{opacity: .5, transform: 'none'}, {opacity: .5, transform: 'translateX(75%) scale(1.5,1)'}], {duration: 520, ...H});
   await anim(vi, [{transform: `${T} rotate(0)`, easing: 'ease-out'}, {transform: `${T} rotate(15deg)`, offset: .16, easing: 'cubic-bezier(.5,0,.9,.6)'}, {transform: `${T} rotate(93deg)`, offset: .66, easing: 'ease-out'}, {transform: `${T} rotate(84deg)`, offset: .82, easing: 'ease-in'}, {transform: `${T} translateX(4%) rotate(91deg)`}], {duration: 640, ...H}); if (!ok()) return; S.tock(.6);
   [...q('.dust').children].forEach((e, i) => { const x = (i - 3) * 60 + 40; anim(e, [{transform: 'translate(0,0) scale(.3)', opacity: .8}, {transform: `translate(${x}%,${-40 - (i % 3) * 30}%) scale(${1 + (i % 3) * .35})`, opacity: 0}], {duration: 520, easing: 'ease-out', ...H}) });
   await tween(430); if (!ok()) return; await anim(fr, [{transform: 'none', opacity: 1}, {transform: 'scale(.7)', opacity: 0}], {duration: 170, ...H}); if (!ok()) return; c.hidden = true; c.replaceChildren();

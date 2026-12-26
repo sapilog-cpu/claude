@@ -59,13 +59,13 @@ const word = m => /[kq]/.test(m.flags) ? '캐슬링' : m.captured ? `${josa(NAME
 const setPips = (n, i) => $('#pips').replaceChildren(...Array.from({length: n}, (_, k) => h('i', {class: k < i ? 'on' : ''})));
 
 /* ---------- 지금 하고 있는 것: G = {kind, own(칸), to(칸), go(칸, 칸, 끌었나)} ---------- */
-let G = {kind: 'home'}, busy = false, sel = null, turnId = 0, cur = null, idleT = 0;
+let G = {kind: 'home'}, busy = false, sel = null, turnId = 0, cur = null, idleT = 0, shook = null;
 const fresh = g => { if (G.kind === 'match') saved = G.snap(); turnId++; hush(); clearTimeout(idleT); S.quiet(); busy = false; sel = null; cur = null; V.rush(); V.noArrows(); setPips(0, 0); $('#card').hidden = true; G = g; return turnId };
 const live = id => id === turnId, wait = ms => new Promise(r => setTimeout(r, ms));
 // 손을 멈추고 있으면 손가락이 나와 한 번 보여준다(튜토리얼의 첫 단계들)
 const idle = (f, ms = 7000) => { clearTimeout(idleT); V.hideHand(); if (!f) return; const id = turnId; idleT = setTimeout(() => { if (live(id) && !busy) { const r = f(); if (r) V.point(...r) } }, ms) };
 function paint() {
-  V.clearMarks(); if (G.last) for (const s of G.last) V.mark('sq', 'last', s); for (const s of G.red?.() || []) V.mark('sq', 'red', s); for (const s of G.aim || []) V.mark('sq', 'aim', s); const k = G.chk?.(); if (k) V.mark('sq', 'chk', k);
+  V.clearMarks(); if (G.last) for (const s of G.last) V.mark('sq', 'last', s); for (const s of G.red?.() || []) V.mark('sq', 'red', s); for (const s of G.aim || []) V.mark('sq', 'aim', s); const k = G.chk?.() || null; if (k) V.mark('sq', 'chk', k); if (k && k !== shook) V.tremble(k); shook = k;
   if (sel) { V.mark('sq', 'sel', sel); if (!G.quiz) { const T = new Set(G.to(sel)); if (V.men[sel]?.userData.type === 'n' && (opt.path || G.kind === 'learn')) for (const t of T) V.lpath(sel, t); for (const t of T) V.mark('sq', V.men[t] ? 'eat' : 'dot', t) } } if (cur) V.mark('sq', 'cur', cur);
 }
 const open = () => !busy && G.own;
@@ -121,7 +121,7 @@ function settings() {
 const ofPiece = c => LEARN.map((L, i) => [L, i]).filter(([L]) => L.c === c);
 const DOTS = {r: [2, 1, [[0, 1], [1, 1], [3, 1], [4, 1], [2, 0], [2, 2]]], b: [2, 1, [[1, 0], [3, 0], [1, 2], [3, 2]]], q: [2, 1, [[0, 1], [1, 1], [3, 1], [4, 1], [2, 0], [2, 2], [1, 0], [3, 0], [1, 2], [3, 2]]], k: [2, 1, [[1, 1], [3, 1], [2, 0], [2, 2], [1, 0], [3, 0], [1, 2], [3, 2]]], n: [2, 2, [[3, 0], [1, 0], [4, 1], [0, 1]]], p: [2, 2, [[2, 1], [2, 0]]], s: [1, 2, [[3, 2]]]};
 function scene(c) {
-  const [x, y, D] = DOTS[c], man = (n, x, y) => h('span', {class: 'x', style: `left:calc(var(--s)*${x});bottom:calc(var(--s)*${2 - y})`}, vim(n)), L = 'M2.5 1.42V.5H3.1', dash = (a, w) => `<path d="${L}" fill="none" stroke="${a}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".001 .24"/>`;
+  const [x, y, D] = DOTS[c], man = (n, x, y) => h('span', {class: 'x ' + n[1], style: `left:calc(var(--s)*${x});bottom:calc(var(--s)*${2 - y})`}, vim(n)), L = 'M2.5 1.42V.5H3.1', dash = (a, w) => `<path d="${L}" fill="none" stroke="${a}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".001 .24"/>`;
   return h('div', {class: 'hero'}, h('img', {class: 'bd', src: 'board-plain.svg', alt: ''}), man(c === 's' ? 'wk' : 'w' + c, x, y), c === 's' && man('wr', 4, y), h('span', {class: 'pts', html: `<svg viewBox="0 0 5 3" aria-hidden="true">${c === 'n' ? dash('#fff4dc', .15) + dash('#1f5341', .09) : ''}${D.map(([a, b], i) => `<circle cx="${a + .5}" cy="${b + .5}" r="${c === 'n' && !i ? .2 : .14}" fill="#1f5341" stroke="#fff4dc" stroke-width=".035"/>`).join('')}</svg>`}));
 }
 let shown = null;
@@ -141,7 +141,7 @@ function learn(i) {
   const count = () => sub(`${L.d} ${n ? `${n}번 움직였어요.` : ''}`.trim());
   const acts = () => setActs([['되돌리기', () => { if (busy || !log.length) return; [u, n] = log.pop(); G.last = null; V.noArrows(); put(); count() }], ['힌트', () => { if (busy) return; const m = R.solve(u, L.goal); V.noArrows(); if (m) V.arrow(R.name(m[0]), R.name(m[1])); else read('이 길로는 못 끝내요', '되돌리기를 눌러보세요.') }], u.en.length && L.c !== 'k' && [seeRed ? '지키는 칸 숨기기' : '지키는 칸 보기', () => { seeRed = !seeRed; acts(); paint() }]]);
   async function go(a, b, dragged) {
-    busy = true; idle(); V.noArrows(); const A = R.num(a), B = R.num(b), e = u.en.find(x => x[0] === B), w = R.move(u, A, B), old = u, was = u.he.find(x => x[0] === A)[1]; V.clearMarks(); if (old.st.includes(B)) setTimeout(() => { if (live(id)) { V.takeStar(b); S.pluck(old.st.length > 3 ? 4 : 5) } }, dragged ? 60 : was === 'n' ? 560 : 320);
+    busy = true; idle(); V.noArrows(); const A = R.num(a), B = R.num(b), e = u.en.find(x => x[0] === B), w = R.move(u, A, B), old = u, was = u.he.find(x => x[0] === A)[1]; V.clearMarks(); if (old.st.includes(B)) setTimeout(() => { if (live(id)) { V.takeStar(b); S.pluck(old.st.length > 3 ? 4 : 5) } }, dragged ? 60 : was === 'n' ? 600 : 320);
     await V.animate({from: a, to: b, eat: e ? b : null, promo: was === 'p' && B > 55 ? 'q' : null}, dragged); if (!live(id)) return;
     if (w.hit) { const g = R.name(w.hit[0]), t = old.en.find(x => x[0] === w.hit[0])[1]; await V.ambush(g, R.name(w.hit[1])); if (!live(id)) return; oops(); busy = false; read('앗, 잡혔어요', `${josa(NAME[t], '이', '가')} 지키는 칸이었어요. 화면을 누르면 되돌아가요.`); G.tapAny = () => { G.tapAny = null; put(); say(L.t); acts(); count() }; setActs([['다시 해보기', () => G.tapAny?.(), 'go']]); return }
     log.push([u, n]); u = w; n++; G.last = [a, b]; one(); paint(); busy = false; if (!R.won(u, L.goal)) return count(); G.own = null; sel = null; G.last = null; paint(); good(); tick('l', L.id); tell(n <= L.par ? '가장 짧은 길이에요!' : cheer(), L.par === 1 ? '' : n <= L.par ? `${n}번 만에 끝냈어요.` : `${n}번 만에 끝냈어요. 가장 짧은 길은 ${L.par}번이에요.`); setActs(after(i)) }
@@ -179,7 +179,7 @@ function foot(i, L, top) {
 // 여덟 칸: 한 곳씩 다녀온다
 function ring(i, L, top) {
   const me = R.name(R.start(L).he[0][0]); let left = [...L.s]; const id = fresh({kind: 'learn', keep: true, view: 'w', at: ['learn', i], own: s => s === me, to: () => [...left], go, help: () => [me, left[0]]}); panel({top, back: () => learnList(L.c), who: L.c === 's' ? 'wk' : 'w' + L.c}); V.lay([[me, 'n', 'w']]); V.setStars(left); sel = me; paint(); setPips(8, 0); setActs([]); read(L.t, L.d); const help = () => idle(() => [me, left[0]], 7000); help();
-  async function go(a, b, dragged) { busy = true; idle(); V.clearMarks(); V.lpath(me, b, true); setTimeout(() => { if (live(id)) V.takeStar(b) }, dragged ? 60 : left.length > 5 ? 1200 : 560); await V.animate({from: a, to: b}, dragged, {count: left.length > 5}); if (!live(id)) return; left = left.filter(s => s !== b); setPips(8, 8 - left.length); S.pluck(7 - left.length); await wait(160); if (!live(id)) return; await V.animate({from: b, to: me}); if (!live(id)) return; busy = false; if (!left.length) { V.clearMarks(); return finish(i, cheer(), L.e, L.e) } sel = me; paint(); help() }
+  async function go(a, b, dragged) { busy = true; idle(); V.clearMarks(); V.lpath(me, b, true); setTimeout(() => { if (live(id)) V.takeStar(b) }, dragged ? 60 : left.length > 5 ? 1200 : 600); await V.animate({from: a, to: b}, dragged, {count: left.length > 5}); if (!live(id)) return; left = left.filter(s => s !== b); setPips(8, 8 - left.length); S.pluck(7 - left.length); await wait(160); if (!live(id)) return; await V.animate({from: b, to: me}); if (!live(id)) return; busy = false; if (!left.length) { V.clearMarks(); return finish(i, cheer(), L.e, L.e) } sel = me; paint(); help() }
 }
 // 체크, 체크메이트, 캐슬링처럼 정해진 수를 직접 해보는 단계
 function rule(i, L, top) {
@@ -195,10 +195,10 @@ const did = t => t.p.filter(p => done.s.includes(p.id)).length;
 // 실제 국면을 작은 판으로 그린다: 말 그림을 한 장의 캔버스에
 const PIC = {}, pieceImg = n => PIC[n] ||= (() => { const m = new Image(); m.src = n + '.webp'; return m.decode().then(() => m, () => null) })();
 function mini(fen, m, side = 'w') {
-  const cv = h('canvas', {class: 'mini', width: 400, height: 400, 'aria-hidden': 'true'}), g = cv.getContext('2d'), q = 50, at = s => { const x = s.charCodeAt(0) - 97, y = 8 - s[1]; return side === 'b' ? [7 - x, 7 - y] : [x, y] }, hot = m ? [m.slice(0, 2), m.slice(2, 4)] : [], C = new Chess(fen);
+  const cv = h('canvas', {class: 'mini', width: 528, height: 528, 'aria-hidden': 'true'}), g = cv.getContext('2d'), q = 50, at = s => { const x = s.charCodeAt(0) - 97, y = 8 - s[1]; return side === 'b' ? [7 - x, 7 - y] : [x, y] }, hot = m ? [m.slice(0, 2), m.slice(2, 4)] : [], C = new Chess(fen); g.scale(1.32, 1.32);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#a8734a' : '#f0dfbd'; g.fillRect(x * q, y * q, q, q) } for (const s of hot) { const [x, y] = at(s); g.fillStyle = (x + y) % 2 ? '#cb9843' : '#efc871'; g.fillRect(x * q, y * q, q, q) }
   const P = scan(C).map(([s, t, c]) => [...at(s), t, c]).sort((a, b) => a[1] - b[1]); Promise.all(P.map(p => pieceImg(p[3] + p[2]))).then(I => {
-    g.imageSmoothingQuality = 'high'; P.forEach(([x, y, t], i) => { const w = q * ({k: .86, p: .84}[t] || .88), k = w * 1.15; if (I[i]) g.drawImage(I[i], (x + .5) * q - w / 2, (y + .97) * q - k, w, k) }); if (!m) return;
+    g.imageSmoothingQuality = 'high'; g.shadowColor = '#3a2113'; g.shadowBlur = 2.6; P.forEach(([x, y, t], i) => { const w = q * ({k: .86, n: .86, p: .84}[t] || .88), k = w * 1.15; if (I[i]) g.drawImage(I[i], (x + .5) * q - w / 2, (y + .97) * q - k, w, k) }); g.shadowBlur = 0; g.shadowColor = 'transparent'; if (!m) return;
     const [a, b] = hot.map(at).map(([x, y]) => [(x + .5) * q, (y + .5) * q]), d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / d, v = (b[1] - a[1]) / d, k = (t, n) => [a[0] + u * t - v * n, a[1] + v * t + u * n], e = d - 3, hd = d - 27; g.beginPath(); [[17, -5], [hd, -5], [hd, -14], [e, 0], [hd, 14], [hd, 5], [17, 5]].forEach((z, i) => g[i ? 'lineTo' : 'moveTo'](...k(...z))); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#fff4dc'; g.stroke(); g.fillStyle = '#1f5341'; g.fill() }); return cv;
 }
 const TAB = {open: 'wp', tact: 'wn', mate: 'wk', mid: 'wr', end: 'wq'}; let tabNow = null;
